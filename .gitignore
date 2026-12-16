@@ -1,0 +1,24 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Bytecode de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Artefactos de build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Cachés de herramientas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
