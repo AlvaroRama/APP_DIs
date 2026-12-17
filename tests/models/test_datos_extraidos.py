@@ -25,4 +25,4 @@ def test_conserva_datos_originales():
 
 def test_requiere_archivo_original_id():
     with pytest.raises(ValidationError):
-        DatosExtraidos(datos={})
+        DatosExtraidos.model_validate({"datos": {}})

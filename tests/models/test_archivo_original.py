@@ -37,6 +37,6 @@ def test_rechaza_tamano_negativo():
         crear_archivo(tamano_bytes=-1)
 
 
-def test_rechaza_gestor_vacio():
+def test_rechaza_gestor_none():
     with pytest.raises(ValidationError):
         crear_archivo(gestor=None)
