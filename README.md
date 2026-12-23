@@ -1,28 +1,43 @@
-Aplicación Python para procesar, normalizar y gestionar albaranes recibidos de distintos gestores de residuos.
+# APP_DIS
 
-Objetivo
+Aplicación Python para el procesamiento, extracción y normalización de albaranes procedentes de distintos gestores de residuos.
 
-El proyecto permite procesar albaranes en PDF procedentes de distintos gestores, extraer su información, normalizar los datos y almacenarlos para su posterior consulta e integración con otros sistemas.
+## Objetivo
 
-Cada gestor tendrá su propio directorio de entrada y un punto de ejecución específico. El procesamiento y la lógica común se compartirán para evitar duplicaciones.
+APP_DIS permite procesar documentos PDF de diferentes gestores y transformar la información que contienen a un modelo de datos común.
 
-Tecnologías
+El proyecto está diseñado para:
 
-Python: lenguaje principal.
+- Recibir y registrar documentos PDF.
+- Extraer información de los albaranes.
+- Conservar los datos extraídos antes de su normalización.
+- Normalizar la información mediante modelos comunes.
+- Almacenar y consultar los datos con DuckDB.
+- Integrar posteriormente la información con Microsoft Dataverse.
+- Proporcionar una interfaz web de consulta y gestión mediante Reflex.
 
-Pydantic 2: definición y validación de los modelos de datos.
+Cada gestor tendrá su propio directorio de entrada y punto de ejecución. La lógica común de procesamiento se compartirá para evitar duplicaciones.
 
-uv: gestión del entorno y las dependencias.
+## Tecnologías
 
-DuckDB: almacenamiento y consulta de datos.
+| Tecnología | Uso |
+|---|---|
+| Python | Lenguaje principal |
+| Pydantic 2 | Modelado y validación de datos |
+| uv | Gestión del proyecto y dependencias |
+| pytest | Pruebas |
+| DuckDB | Almacenamiento y consulta local |
+| Reflex | Interfaz web futura |
+| Microsoft Dataverse | Integración externa futura |
 
-Dataverse: integración con sistemas externos.
+## Estructura del proyecto
 
-Reflex: futura interfaz web para consultar y gestionar los albaranes.
-
-Estructura del proyecto
-
-APP_DIS_MAGONSA/
+```text
+APP_DIS/
+├── .agents/
+│   └── skills/
+├── docs/
+│   └── architecture.md
 ├── src/
 │   └── app_dis/
 │       ├── __init__.py
@@ -35,41 +50,77 @@ APP_DIS_MAGONSA/
 │           └── linea_albaran.py
 ├── tests/
 │   └── models/
-├── docs/
-│   └── architecture.md
+│       ├── test_archivo_original.py
+│       ├── test_datos_extraidos.py
+│       ├── test_albaran.py
+│       └── test_linea_albaran.py
 ├── AGENTS.md
 ├── README.md
+├── opencode.json
+├── skills-lock.json
 ├── pyproject.toml
 └── uv.lock
+```
 
-La estructura podrá ampliarse cuando aparezcan nuevas necesidades. No se crearán módulos o capas anticipadamente.
+La estructura se ampliará cuando las necesidades de implementación lo justifiquen.
 
-Modelos principales
+## Modelos principales
 
-ArchivoOriginal: representa el PDF recibido y conserva sus metadatos.
+Los datos del proyecto se representan mediante cuatro modelos Pydantic:
 
-DatosExtraidos: conserva la información obtenida del documento antes de su normalización.
+- **ArchivoOriginal:** metadatos y referencia al PDF original.
+- **DatosExtraidos:** información identificada directamente en el documento, antes de normalizarla.
+- **Albaran:** datos normalizados del albarán.
+- **LineaAlbaran:** residuos y cantidades asociados al albarán.
 
-Albaran: representa los datos normalizados del albarán.
+Los modelos son independientes de las tecnologías de persistencia e integración.
 
-LineaAlbaran: representa cada residuo y su cantidad dentro del albarán.
+## Instalación
 
-Criterios de desarrollo
+Se necesita Python y [uv](https://docs.astral.sh/uv/).
 
-Priorizar la simplicidad y la legibilidad.
+Desde el directorio raíz del proyecto:
 
-Utilizar las funcionalidades nativas de Python y Pydantic 2.
+```bash
+uv sync
+```
 
-Evitar abstracciones y capas innecesarias.
+## Ejecución
 
-Reutilizar la lógica común entre gestores.
+Para ejecutar el punto de entrada principal:
 
-Mantener los modelos independientes de la infraestructura.
+```bash
+uv run python -m app_dis.main
+```
 
-Añadir estructura únicamente cuando exista una necesidad real.
+## Pruebas
 
-Documentación
+Para ejecutar todas las pruebas:
 
-Las decisiones arquitectónicas y los criterios de organización se encuentran en docs/architecture.md.
+```bash
+uv run pytest
+```
 
-Las instrucciones para trabajar en el proyecto se encuentran en AGENTS.md.
+Para obtener información detallada de cada prueba:
+
+```bash
+uv run pytest -v
+```
+
+## Documentación del proyecto
+
+- [`docs/architecture.md`](docs/architecture.md): arquitectura, modelos, relaciones, flujo de procesamiento y decisiones técnicas.
+- [`AGENTS.md`](AGENTS.md): instrucciones y criterios de desarrollo para los agentes de programación.
+
+## Estado actual
+
+La estructura inicial, los modelos Pydantic y sus pruebas están implementados.
+
+Las siguientes etapas de desarrollo son:
+
+1. Recepción y registro de documentos PDF.
+2. Extracción de información.
+3. Normalización de albaranes.
+4. Persistencia local con DuckDB.
+5. Desarrollo de la interfaz con Reflex.
+6. Integración con Dataverse.

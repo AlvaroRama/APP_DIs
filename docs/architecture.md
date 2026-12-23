@@ -2,28 +2,30 @@
 
 ## 1. Objetivo
 
-`APP_DIS_MAGONSA` es una aplicación Python destinada al procesamiento y normalización de albaranes recibidos de distintos gestores de residuos.
+APP_DIS es una aplicación Python destinada al procesamiento y normalización de albaranes recibidos de distintos gestores de residuos.
 
-El sistema debe permitir:
+El sistema tiene como objetivos:
 
 1. Recibir documentos PDF.
-2. Extraer la información de los documentos.
-3. Conservar los datos originales extraídos.
-4. Normalizar la información en un modelo común.
-5. Almacenar y consultar los datos mediante DuckDB.
-6. Integrar posteriormente la información con Dataverse.
-7. Permitir la consulta y gestión de los documentos mediante una interfaz web con Reflex.
+2. Registrar los archivos originales y sus metadatos.
+3. Extraer la información de los documentos.
+4. Conservar los datos extraídos antes de su normalización.
+5. Normalizar la información mediante un modelo común.
+6. Almacenar y consultar los datos mediante DuckDB.
+7. Integrar posteriormente la información con Dataverse.
+8. Permitir la consulta y gestión de los documentos mediante una interfaz web con Reflex.
 
-La arquitectura debe ser sencilla y permitir incorporar nuevos gestores sin duplicar la lógica común.
+La arquitectura debe permitir incorporar nuevos gestores sin duplicar la lógica común.
 
 ## 2. Principios de diseño
 
-- Simplicidad antes que abstracciones.
-- Separación de responsabilidades cuando aporte una ventaja real.
-- Reutilización de la lógica común.
-- Independencia de los modelos respecto a la infraestructura.
+- Priorizar la simplicidad y la legibilidad.
+- Separar responsabilidades cuando aporte una ventaja real.
+- Reutilizar la lógica común.
+- Mantener los modelos independientes de la infraestructura.
 - No anticipar necesidades futuras mediante módulos o capas innecesarias.
 - Utilizar las funcionalidades nativas de Python y Pydantic 2 siempre que sea posible.
+- Mantener una arquitectura que pueda evolucionar sin introducir complejidad prematura.
 
 ## 3. Organización del proyecto
 
@@ -31,6 +33,10 @@ El proyecto utiliza una estructura `src` y un único paquete Python principal: `
 
 ```text
 APP_DIS/
+├── .agents/
+│   └── skills/
+├── docs/
+│   └── architecture.md
 ├── src/
 │   └── app_dis/
 │       ├── __init__.py
@@ -42,9 +48,15 @@ APP_DIS/
 │           ├── albaran.py
 │           └── linea_albaran.py
 ├── tests/
-├── docs/
+│   └── models/
+│       ├── test_archivo_original.py
+│       ├── test_datos_extraidos.py
+│       ├── test_albaran.py
+│       └── test_linea_albaran.py
 ├── AGENTS.md
 ├── README.md
+├── opencode.json
+├── skills-lock.json
 ├── pyproject.toml
 └── uv.lock
 ```
@@ -55,11 +67,11 @@ No es necesario separar el código en múltiples paquetes Python ni introducir c
 
 ## 4. Gestión de gestores
 
-Cada gestor tendrá su propio directorio de entrada de documentos.
+Cada gestor tendrá su propio directorio de entrada de documentos y un punto de ejecución específico.
 
 El sistema conocerá el gestor desde el punto de entrada que inicia el procesamiento. No será necesario analizar previamente el PDF para identificar a qué gestor pertenece.
 
-Se contempla disponer de un punto de ejecución independiente para cada gestor, reutilizando la misma lógica común.
+Los distintos puntos de entrada deberán reutilizar la misma lógica común, evitando duplicaciones.
 
 ### Particularidades de los gestores
 
@@ -74,7 +86,7 @@ No se crearán módulos, clases o extractores independientes para cada gestor ha
 
 Los modelos principales se implementan con Pydantic 2.
 
-### ArchivoOriginal
+### 5.1. ArchivoOriginal
 
 Representa el PDF original recibido.
 
@@ -88,21 +100,26 @@ Conserva:
 - Tamaño del fichero.
 - Fecha de recepción.
 
-### DatosExtraidos
+El modelo representa los metadatos del archivo, no su contenido binario. El PDF se conserva en el sistema de archivos.
 
-Representa la información obtenida directamente del PDF, antes de su normalización.
+### 5.2. DatosExtraidos
+
+Representa la información identificada directamente en el PDF, antes de su normalización.
 
 Conserva:
 
 - Identificador único.
 - Referencia al archivo original.
 - Diccionario con los datos extraídos.
-- Texto completo extraído, si se decide conservarlo.
 - Fecha de extracción.
 
 Los datos deben conservar su representación original siempre que sea posible.
 
-### Albaran
+No se almacena el texto completo extraído del PDF. Cuando sea necesario consultar el contenido textual, podrá volver a obtenerse a partir del documento original mediante un proceso de extracción.
+
+La información extraída no debe sustituirse por los valores normalizados posteriormente.
+
+### 5.3. Albaran
 
 Representa la información normalizada del documento.
 
@@ -120,7 +137,7 @@ Conserva:
 
 Los campos que no estén presentes en determinados documentos podrán ser opcionales.
 
-### LineaAlbaran
+### 5.4. LineaAlbaran
 
 Representa cada residuo incluido en el albarán.
 
@@ -141,13 +158,14 @@ No se impondrá un límite máximo artificial de líneas.
 Las relaciones se representan mediante identificadores UUID.
 
 ```text
-ArchivoOriginal
-    │
-    ├── DatosExtraidos
-    │
-    └── Albaran
-           │
-           └── LineaAlbaran (una o varias)
+                 ArchivoOriginal
+                  /           \
+                 /             \
+        DatosExtraidos         Albaran
+                                  |
+                                  |
+                            LineaAlbaran
+                            (una o varias)
 ```
 
 Relaciones:
@@ -159,41 +177,120 @@ Relaciones:
 
 Cada archivo original representa un único PDF y, según el diseño actual, corresponde a un único albarán.
 
-Pydantic valida los tipos de los identificadores. La integridad de las relaciones se garantizará posteriormente en la persistencia.
+Pydantic valida los tipos de los identificadores, pero no comprueba por sí mismo la existencia de los registros relacionados.
 
-## 7. Conservación de la información original
+La regla de que cada albarán debe tener una o más líneas se garantizará en la lógica de procesamiento y persistencia, no mediante validaciones adicionales en los modelos Pydantic.
+
+La integridad de las relaciones también se garantizará en la persistencia.
+
+## 7. Flujo de procesamiento
+
+El procesamiento se organizará de manera que cada documento pueda tratarse de forma independiente.
+
+El flujo previsto es:
+
+```text
+PDF recibido
+     |
+     v
+ArchivoOriginal
+     |
+     v
+Lectura y extracción del PDF
+     |
+     v
+DatosExtraidos
+     |
+     v
+Normalización
+     |
+     +------> Albaran
+     |           |
+     |           +------> LineaAlbaran
+     |
+     v
+Persistencia en DuckDB
+```
+
+Las responsabilidades se distribuyen de la siguiente manera:
+
+- **ArchivoOriginal:** representa el documento recibido y sus metadatos.
+- **Extracción:** obtiene los datos originales identificados en el documento.
+- **DatosExtraidos:** conserva el resultado de la extracción sin normalizar.
+- **Normalización:** transforma los datos extraídos al modelo común.
+- **Albaran y LineaAlbaran:** representan la información normalizada.
+- **DuckDB:** almacena los datos estructurados para su consulta.
+
+Los modelos Pydantic representan y validan los datos. No son responsables de leer PDFs, extraer información, normalizar documentos ni guardar información en la base de datos.
+
+## 8. Conservación de la información original
 
 Se conservarán los datos originales extraídos del PDF independientemente de las transformaciones y normalizaciones posteriores.
 
 La información normalizada no sustituirá a los datos originales.
 
-Esta separación permitirá revisar errores de extracción, modificar reglas de normalización y volver a procesar documentos sin perder la información de partida.
+Esta separación permitirá:
 
-## 8. Persistencia y almacenamiento
+- Revisar errores de extracción.
+- Modificar las reglas de normalización.
+- Volver a procesar documentos.
+- Comparar los datos extraídos con los normalizados.
 
-### DuckDB
+El PDF original también se conservará como documento de referencia en el sistema de archivos.
+
+No se almacenará inicialmente una copia del texto completo extraído. Si es necesario consultarlo, podrá volver a extraerse del PDF original.
+
+## 9. Persistencia y almacenamiento
+
+### 9.1. Sistema de archivos
+
+Los documentos PDF originales se conservarán en el sistema de archivos.
+
+`ArchivoOriginal` almacenará la ruta y los metadatos necesarios para localizar e identificar cada documento.
+
+La organización concreta de los directorios se definirá al implementar la recepción y el almacenamiento de los documentos.
+
+### 9.2. DuckDB
 
 DuckDB será el almacenamiento local principal para los datos estructurados y su consulta.
 
-Se utilizará directamente desde la lógica que lo necesite, sin introducir inicialmente una capa de abstracción para bases de datos.
+Se almacenarán los registros correspondientes a los cuatro modelos:
 
-### Dataverse
+- `ArchivoOriginal`
+- `DatosExtraidos`
+- `Albaran`
+- `LineaAlbaran`
+
+El contenido binario de los PDF no se almacenará en DuckDB.
+
+Se utilizará directamente desde el código que necesite interactuar con la base de datos, sin introducir inicialmente una capa de abstracción.
+
+Los modelos de dominio no dependerán de DuckDB.
+
+### 9.3. Dataverse
 
 Dataverse será un destino de integración externo.
 
 No se utilizará como base de datos principal de trabajo ni condicionará el diseño de los modelos de dominio.
 
-## 9. Extracción de documentos
+La integración se desarrollará cuando el procesamiento y la persistencia local estén establecidos.
+
+## 10. Extracción de documentos
 
 Los documentos recibidos podrán contener texto nativo o ser documentos escaneados.
 
-La solución de extracción deberá contemplar ambas situaciones.
+La solución deberá contemplar ambas situaciones:
 
-Inicialmente se trabajará con los formatos de albarán conocidos. La incorporación de nuevos gestores deberá aprovechar la lógica común siempre que sea posible.
+- Extracción de información de PDFs con capa de texto.
+- OCR para documentos escaneados.
 
-La elección e implementación de las herramientas de extracción y OCR se abordará cuando se trabaje en esa funcionalidad.
+Inicialmente se trabajará con los formatos de albarán conocidos.
 
-## 10. Interfaz web
+La elección de las bibliotecas de extracción y OCR se realizará cuando se implemente esta funcionalidad, valorando las necesidades reales de los documentos.
+
+La extracción deberá permitir conservar los campos originales identificados antes de su normalización.
+
+## 11. Interfaz web
 
 Se contempla desarrollar una interfaz web utilizando Reflex.
 
@@ -201,21 +298,46 @@ La interfaz utilizará los mismos modelos y la lógica de procesamiento de la ap
 
 No se duplicará la lógica de negocio en la interfaz.
 
-## 11. Pruebas
+La implementación de la interfaz se abordará cuando estén desarrolladas las funcionalidades principales de procesamiento y persistencia.
 
-Se utilizará pytest para comprobar el comportamiento de los modelos y de las funcionalidades principales.
+## 12. Pruebas
+
+Se utilizará pytest para comprobar el comportamiento de los modelos y las funcionalidades principales.
 
 Las pruebas se desarrollarán progresivamente junto con cada funcionalidad.
 
-## 12. Decisiones pendientes
+Se priorizarán pruebas sencillas, centradas en el comportamiento esperado y en los casos relevantes del procesamiento.
+
+## 13. Estado de implementación
+
+La siguiente tabla distingue entre las funcionalidades implementadas y las decisiones o trabajos pendientes.
+
+| Funcionalidad | Estado |
+|---|---|
+| Estructura inicial del paquete | Implementada |
+| Modelos Pydantic | Implementados |
+| Tests de los modelos | Implementados |
+| Recepción y registro de PDFs | Pendiente |
+| Extracción de información | Pendiente |
+| OCR | Pendiente |
+| Normalización de albaranes | Pendiente |
+| Conservación de PDF originales en el sistema de archivos | Decidida, pendiente de implementación |
+| Persistencia con DuckDB | Decidida, pendiente de implementación |
+| Integración con Dataverse | Futura |
+| Interfaz con Reflex | Futura |
+| Procesamiento mediante colas de tareas | No previsto inicialmente |
+
+## 14. Decisiones pendientes
 
 Las siguientes decisiones se tomarán cuando exista una necesidad concreta:
 
-- Herramientas y estrategia definitiva de extracción PDF y OCR.
+- Biblioteca y estrategia definitiva de extracción PDF y OCR.
 - Organización de la configuración específica de cada gestor.
 - Diseño de las tablas de DuckDB.
-- Estrategia de almacenamiento de los PDF originales.
+- Organización concreta de los directorios de archivos originales.
+- Gestión de errores y reintentos del procesamiento.
 - Integración con Dataverse.
 - Diseño e implementación de la interfaz Reflex.
+- Necesidad de incorporar una cola de tareas para procesamiento asíncrono.
 
-No se crearán estructuras para estas funcionalidades hasta que se empiecen a implementar.
+No se crearán estructuras para estas funcionalidades hasta que se empiecen a implementar y exista una justificación concreta.

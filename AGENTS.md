@@ -1,61 +1,209 @@
-# Instrucciones del proyecto
+# Instrucciones para agentes de programación
 
-## Antes de realizar cambios
+## 1. Antes de realizar cambios
 
-1. Consulta `README.md` para conocer el objetivo y la estructura del proyecto.
-2. Consulta `docs/architecture.md` para conocer las decisiones arquitectónicas.
-3. Respeta las decisiones y los criterios establecidos en ambos documentos.
-4. Si una modificación implica cambiar alguna decisión arquitectónica, explica primero el motivo y sus consecuencias.
+Antes de modificar el proyecto:
 
-## Criterios generales de desarrollo
+1. Leer `README.md` para comprender el objetivo y el estado general.
+2. Leer `docs/architecture.md` para conocer las decisiones arquitectónicas.
+3. Revisar el código existente antes de proponer modificaciones.
+4. Consultar la documentación oficial cuando se trabaje con una biblioteca o tecnología concreta.
 
-- Priorizar siempre la simplicidad y la legibilidad.
-- Evitar abstracciones, clases, módulos y capas innecesarias.
-- No crear estructuras anticipadamente sin una necesidad real.
-- Preferir funciones sencillas cuando sean suficientes.
-- Reutilizar la lógica común entre gestores.
-- No duplicar código para resolver particularidades que puedan tratarse mediante configuración o pequeñas funciones específicas.
-- No introducir dependencias sin justificar su necesidad.
+No asumir que una funcionalidad está pendiente si ya existe en el código.
 
-## Python y Pydantic
+## 2. Principios generales de desarrollo
 
-- Utilizar Python y Pydantic 2.
-- Seguir las recomendaciones de la documentación oficial de Pydantic 2: https://pydantic.dev/docs/validation/latest/get-started/
-- Priorizar las funcionalidades nativas de Pydantic.
-- Evitar validadores personalizados cuando la validación estándar sea suficiente.
-- No añadir configuraciones o restricciones innecesarias.
-- Mantener los modelos de datos sencillos y centrados en representar la información del dominio.
+Priorizar siempre:
 
-## Organización del código
+- Simplicidad.
+- Legibilidad.
+- Mantenibilidad.
+- Reutilización de la lógica existente.
+- Soluciones proporcionales al problema.
 
-- Mantener un único paquete principal: `app_dis`.
-- Utilizar la estructura `src/`.
+Evitar:
+
+- Abstracciones prematuras.
+- Capas arquitectónicas innecesarias.
+- Clases o funciones que no aporten una responsabilidad clara.
+- Duplicación de código.
+- Dependencias adicionales sin una justificación concreta.
+- Implementar funcionalidades futuras antes de necesitarlas.
+
+No modificar la arquitectura únicamente por preferencias personales o por aplicar patrones de diseño de forma preventiva.
+
+Si existe una solución sencilla que cumple los requisitos, preferirla frente a otra más compleja.
+
+## 3. Arquitectura del proyecto
+
+Las decisiones arquitectónicas están documentadas en `docs/architecture.md`.
+
+Respetar especialmente los siguientes criterios:
+
+- Utilizar un único paquete Python principal: `app_dis`.
 - Mantener los modelos de dominio independientes de DuckDB, Dataverse y Reflex.
-- No crear capas de repositorios, adaptadores, interfaces o servicios hasta que exista una necesidad concreta.
-- No crear módulos vacíos ni estructuras futuras por anticipado.
+- Cada gestor tendrá su propio directorio de entrada y punto de ejecución.
+- Los distintos gestores compartirán la lógica común.
+- Utilizar configuración para datos estáticos, equivalencias y patrones.
+- Utilizar Python para transformaciones y reglas que requieran lógica específica.
+- No crear módulos o clases independientes por gestor hasta que las diferencias reales lo justifiquen.
+- Tratar cada documento como una unidad independiente de procesamiento.
 
-## Gestión de gestores
+No introducir repositorios, servicios, factorías, interfaces abstractas o capas adicionales sin explicar primero qué problema concreto resuelven.
 
-- Cada gestor tendrá su propio directorio de entrada.
-- El gestor se conocerá desde el punto de entrada que inicia el procesamiento.
-- No implementar detección automática del gestor mediante el análisis del PDF.
-- Compartir el procesamiento común.
-- Utilizar configuración para datos estáticos y particularidades sencillas.
-- Utilizar código Python cuando una particularidad requiera lógica específica.
+## 4. Python y Pydantic
 
-## Pruebas
+Utilizar Python moderno y Pydantic 2.
 
-- Utilizar pytest.
-- Crear pruebas para los modelos y las funcionalidades relevantes.
-- Priorizar pruebas sencillas que comprueben el comportamiento esperado.
-- No introducir complejidad innecesaria en los tests.
+La referencia principal para Pydantic será su documentación oficial:
 
-## Criterio ante decisiones no documentadas
+https://pydantic.dev/docs/validation/latest/get-started/
 
-Si una decisión no está documentada:
+Seguir las recomendaciones y patrones de la documentación oficial.
 
-1. Proponer primero la solución más sencilla.
-2. Explicar brevemente por qué es adecuada.
-3. Evitar introducir complejidad sin una justificación concreta.
+### Criterios de modelado
 
-No modificar decisiones arquitectónicas establecidas sin explicar previamente el motivo.
+- Utilizar `BaseModel` para representar y validar datos externos o datos que necesiten validación.
+- Utilizar los tipos estándar de Python siempre que sean suficientes.
+- Utilizar `Field` para valores por defecto y restricciones declarativas cuando sean necesarias.
+- Preferir las validaciones nativas de Pydantic.
+- Utilizar `field_validator` o `model_validator` únicamente cuando las validaciones estándar no resuelvan el requisito.
+- Evitar validadores personalizados innecesarios.
+- No duplicar validaciones que Pydantic ya realiza.
+- No añadir restricciones que no correspondan a una regla real del dominio.
+- No configurar opciones de Pydantic de forma preventiva si no existe una necesidad concreta.
+- Mantener los modelos independientes de la base de datos y de la interfaz.
+
+Antes de implementar una validación personalizada, comprobar si existe una funcionalidad nativa que resuelva el mismo problema.
+
+Cuando haya dudas sobre el comportamiento de Pydantic, consultar su documentación mediante Context7 o la documentación oficial.
+
+## 5. Gestión de gestores
+
+Cada gestor tendrá su propio punto de entrada.
+
+Sin embargo, la lógica general de recepción, extracción, normalización y procesamiento deberá reutilizarse.
+
+No duplicar el pipeline para cada gestor.
+
+Las diferencias entre gestores se resolverán de forma proporcional a su complejidad:
+
+- Configuración para patrones, equivalencias y datos estáticos.
+- Funciones Python para transformaciones específicas.
+- Componentes independientes únicamente cuando exista una diferencia funcional que lo justifique.
+
+No anticipar las particularidades de gestores que todavía no se hayan implementado.
+
+## 6. Modelos y datos
+
+Los modelos principales son:
+
+- `ArchivoOriginal`
+- `DatosExtraidos`
+- `Albaran`
+- `LineaAlbaran`
+
+Respetar sus responsabilidades y relaciones definidas en `docs/architecture.md`.
+
+Consideraciones importantes:
+
+- El PDF original se conserva en el sistema de archivos.
+- `ArchivoOriginal` representa sus metadatos y ubicación.
+- `DatosExtraidos` conserva los datos identificados antes de normalizarlos.
+- No almacenar el texto completo extraído del PDF en `DatosExtraidos`.
+- `Albaran` representa los datos normalizados.
+- `LineaAlbaran` representa cada residuo y su cantidad.
+- Un albarán puede tener varias líneas.
+
+No mezclar datos extraídos y datos normalizados ni hacer que un modelo asuma responsabilidades de otro.
+
+## 7. Persistencia e integración
+
+DuckDB será el almacenamiento local principal de los datos estructurados.
+
+Los modelos Pydantic no deben depender de DuckDB.
+
+No implementar una capa de abstracción de persistencia mientras no exista una necesidad real.
+
+Dataverse será un destino de integración externo y no debe condicionar los modelos de dominio.
+
+No implementar la integración con Dataverse antes de disponer de un flujo local de procesamiento y persistencia estable.
+
+## 8. Pruebas
+
+Utilizar pytest.
+
+Cuando se modifique o añada funcionalidad:
+
+1. Crear o actualizar las pruebas correspondientes.
+2. Cubrir el comportamiento esperado y los casos relevantes.
+3. Evitar pruebas redundantes o que solo reproduzcan detalles internos de implementación.
+4. Ejecutar las pruebas después de los cambios.
+
+Comando principal:
+
+```bash
+uv run pytest
+```
+
+Para obtener más detalle:
+
+```bash
+uv run pytest -v
+```
+
+No dar por finalizada una modificación si las pruebas correspondientes fallan.
+
+## 9. Dependencias y herramientas
+
+Utilizar `uv` para gestionar las dependencias del proyecto.
+
+Antes de añadir una dependencia:
+
+1. Comprobar si Python o alguna dependencia existente ya resuelve el problema.
+2. Valorar si la nueva dependencia aporta una ventaja real.
+3. Explicar por qué es necesaria.
+
+No añadir bibliotecas por comodidad si existe una solución sencilla con las herramientas actuales.
+
+## 10. Documentación
+
+Mantener actualizados:
+
+- `README.md`: descripción, tecnologías, estructura y comandos básicos.
+- `docs/architecture.md`: arquitectura, responsabilidades, relaciones y decisiones técnicas.
+
+No duplicar innecesariamente contenido entre ambos documentos.
+
+Si se modifica una decisión arquitectónica, actualizar primero la documentación correspondiente y después el código.
+
+## 11. Forma de trabajar
+
+Antes de realizar cambios que afecten a la arquitectura o al diseño de los modelos:
+
+1. Explicar brevemente el problema.
+2. Presentar la solución propuesta.
+3. Justificar por qué es la alternativa más sencilla y adecuada.
+4. Esperar confirmación cuando el cambio implique una decisión arquitectónica no acordada.
+
+Para modificaciones pequeñas que respeten las decisiones existentes, se puede proceder directamente.
+
+No realizar refactorizaciones generales que no estén relacionadas con la tarea solicitada.
+
+No cambiar nombres, estructuras o responsabilidades de elementos existentes sin una razón concreta.
+
+## 12. Funcionalidades futuras
+
+No implementar anticipadamente:
+
+- OCR.
+- Persistencia con DuckDB.
+- Integración con Dataverse.
+- Interfaz con Reflex.
+- Colas de tareas.
+- Arquitecturas de procesamiento asíncrono.
+- Sistemas complejos de configuración por gestor.
+
+Estas funcionalidades se incorporarán cuando corresponda dentro de la evolución del proyecto.
+
+La prioridad es construir primero un flujo de procesamiento sencillo, funcional y probado para un documento real.

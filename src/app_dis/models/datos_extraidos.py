@@ -11,7 +11,6 @@ class DatosExtraidos(BaseModel):
     archivo_original_id: UUID
 
     datos: dict[str, Any]
-    texto_extraido: str | None = None
 
     extraido_en: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc)

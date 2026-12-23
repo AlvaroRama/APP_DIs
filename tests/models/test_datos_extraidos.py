@@ -11,7 +11,6 @@ def test_crea_datos_extraidos_con_valores_por_defecto():
     datos = DatosExtraidos(archivo_original_id=uuid4(), datos={"numero": "123"})
 
     assert isinstance(datos.id, UUID)
-    assert datos.texto_extraido is None
     assert isinstance(datos.extraido_en, datetime)
     assert datos.extraido_en.tzinfo is not None
 

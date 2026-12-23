@@ -1,2 +1,2 @@
 def main() -> None:
-    print("Hello from app-dis-magonsa!")
+    print("Hello from app-dis!")
