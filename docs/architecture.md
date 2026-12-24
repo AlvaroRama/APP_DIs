@@ -42,6 +42,12 @@ APP_DIS/
 │       ├── __init__.py
 │       ├── main.py
 │       ├── pdf.py
+│       ├── config/
+│       │   ├── __init__.py
+│       │   ├── paths.py
+│       │   └── gestores/
+│       │       ├── __init__.py
+│       │       └── gestor_a.py
 │       └── models/
 │           ├── __init__.py
 │           ├── archivo_original.py
@@ -83,6 +89,8 @@ Se utilizará un enfoque mixto:
 - **Python:** para transformaciones y reglas que requieran lógica específica.
 
 No se crearán módulos, clases o extractores independientes para cada gestor hasta que las diferencias reales entre documentos lo justifiquen.
+
+La configuración se organiza en `src/app_dis/config/`: `paths.py` centraliza las rutas base y `config/gestores/` contiene los detalles estáticos de cada gestor.
 
 ## 5. Modelos de datos
 
@@ -319,6 +327,7 @@ La siguiente tabla distingue entre las funcionalidades implementadas y las decis
 | Estructura inicial del paquete | Implementada |
 | Modelos Pydantic | Implementados |
 | Tests de los modelos | Implementados |
+| Estructura de configuración de rutas y gestores | Implementada |
 | Separación de PDFs por páginas | Implementada |
 | Recepción y registro de PDFs | Pendiente |
 | Extracción de información | Pendiente |
@@ -335,7 +344,7 @@ La siguiente tabla distingue entre las funcionalidades implementadas y las decis
 Las siguientes decisiones se tomarán cuando exista una necesidad concreta:
 
 - Biblioteca y estrategia definitiva de extracción PDF y OCR.
-- Organización de la configuración específica de cada gestor.
+- Contenido concreto de la configuración de cada gestor (patrones, equivalencias y parámetros).
 - Diseño de las tablas de DuckDB.
 - Organización concreta de los directorios de archivos originales.
 - Gestión de errores y reintentos del procesamiento.

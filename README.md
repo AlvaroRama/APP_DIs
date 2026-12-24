@@ -44,6 +44,12 @@ APP_DIS/
 │       ├── __init__.py
 │       ├── main.py
 │       ├── pdf.py
+│       ├── config/
+│       │   ├── __init__.py
+│       │   ├── paths.py
+│       │   └── gestores/
+│       │       ├── __init__.py
+│       │       └── gestor_a.py
 │       └── models/
 │           ├── __init__.py
 │           ├── archivo_original.py
@@ -117,7 +123,7 @@ uv run pytest -v
 
 ## Estado actual
 
-La estructura inicial, los modelos Pydantic, la separación de PDFs por páginas y sus pruebas están implementados.
+La estructura inicial, la configuración de rutas y gestores, los modelos Pydantic, la separación de PDFs por páginas y sus pruebas están implementados.
 
 Las siguientes etapas de desarrollo son:
 
