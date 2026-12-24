@@ -41,6 +41,7 @@ APP_DIS/
 │   └── app_dis/
 │       ├── __init__.py
 │       ├── main.py
+│       ├── pdf.py
 │       └── models/
 │           ├── __init__.py
 │           ├── archivo_original.py
@@ -48,11 +49,12 @@ APP_DIS/
 │           ├── albaran.py
 │           └── linea_albaran.py
 ├── tests/
-│   └── models/
-│       ├── test_archivo_original.py
-│       ├── test_datos_extraidos.py
-│       ├── test_albaran.py
-│       └── test_linea_albaran.py
+│   ├── models/
+│   │   ├── test_archivo_original.py
+│   │   ├── test_datos_extraidos.py
+│   │   ├── test_albaran.py
+│   │   └── test_linea_albaran.py
+│   └── test_split_pdf.py
 ├── AGENTS.md
 ├── README.md
 ├── opencode.json
@@ -317,6 +319,7 @@ La siguiente tabla distingue entre las funcionalidades implementadas y las decis
 | Estructura inicial del paquete | Implementada |
 | Modelos Pydantic | Implementados |
 | Tests de los modelos | Implementados |
+| Separación de PDFs por páginas | Implementada |
 | Recepción y registro de PDFs | Pendiente |
 | Extracción de información | Pendiente |
 | OCR | Pendiente |

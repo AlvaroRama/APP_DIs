@@ -24,6 +24,7 @@ Cada gestor tendrá su propio directorio de entrada y punto de ejecución. La l�
 |---|---|
 | Python | Lenguaje principal |
 | Pydantic 2 | Modelado y validación de datos |
+| pypdf | Separación de PDFs por páginas |
 | uv | Gestión del proyecto y dependencias |
 | pytest | Pruebas |
 | DuckDB | Almacenamiento y consulta local |
@@ -42,6 +43,7 @@ APP_DIS/
 │   └── app_dis/
 │       ├── __init__.py
 │       ├── main.py
+│       ├── pdf.py
 │       └── models/
 │           ├── __init__.py
 │           ├── archivo_original.py
@@ -49,11 +51,12 @@ APP_DIS/
 │           ├── albaran.py
 │           └── linea_albaran.py
 ├── tests/
-│   └── models/
-│       ├── test_archivo_original.py
-│       ├── test_datos_extraidos.py
-│       ├── test_albaran.py
-│       └── test_linea_albaran.py
+│   ├── models/
+│   │   ├── test_archivo_original.py
+│   │   ├── test_datos_extraidos.py
+│   │   ├── test_albaran.py
+│   │   └── test_linea_albaran.py
+│   └── test_split_pdf.py
 ├── AGENTS.md
 ├── README.md
 ├── opencode.json
@@ -114,7 +117,7 @@ uv run pytest -v
 
 ## Estado actual
 
-La estructura inicial, los modelos Pydantic y sus pruebas están implementados.
+La estructura inicial, los modelos Pydantic, la separación de PDFs por páginas y sus pruebas están implementados.
 
 Las siguientes etapas de desarrollo son:
 
