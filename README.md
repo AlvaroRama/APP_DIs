@@ -62,6 +62,7 @@ APP_DIS/
 │   │   ├── test_datos_extraidos.py
 │   │   ├── test_albaran.py
 │   │   └── test_linea_albaran.py
+│   ├── test_extract_text.py
 │   └── test_split_pdf.py
 ├── AGENTS.md
 ├── README.md
@@ -123,7 +124,7 @@ uv run pytest -v
 
 ## Estado actual
 
-La estructura inicial, la configuración de rutas y gestores, los modelos Pydantic, la separación de PDFs por páginas y sus pruebas están implementados.
+La estructura inicial, la configuración de rutas y gestores, los modelos Pydantic, la separación de PDFs por páginas, la extracción de texto plano de PDFs de una página mediante pypdf y sus pruebas están implementados.
 
 Las siguientes etapas de desarrollo son:
 

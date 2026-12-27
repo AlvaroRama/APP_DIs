@@ -60,6 +60,7 @@ APP_DIS/
 │   │   ├── test_datos_extraidos.py
 │   │   ├── test_albaran.py
 │   │   └── test_linea_albaran.py
+│   ├── test_extract_text.py
 │   └── test_split_pdf.py
 ├── AGENTS.md
 ├── README.md
@@ -108,7 +109,6 @@ Conserva:
 - Ruta de almacenamiento.
 - Hash SHA-256.
 - Tamaño del fichero.
-- Fecha de recepción.
 
 El modelo representa los metadatos del archivo, no su contenido binario. El PDF se conserva en el sistema de archivos.
 
@@ -296,7 +296,11 @@ La solución deberá contemplar ambas situaciones:
 
 Inicialmente se trabajará con los formatos de albarán conocidos.
 
-La elección de las bibliotecas de extracción y OCR se realizará cuando se implemente esta funcionalidad, valorando las necesidades reales de los documentos.
+La extracción de texto de PDFs con capa de texto se realiza con `pypdf` en modo `layout`, para conservar la disposición de las columnas y facilitar la posterior extracción de campos con expresiones regulares.
+
+La función `extract_text` solo admite documentos de una página. Si recibe un PDF con varias páginas, lanza `MultiPagePdfError`; esos documentos deben dividirse previamente con `split_pdf`.
+
+La elección de la biblioteca de OCR y de la estrategia de extracción de campos se realizará cuando se implementen estas funcionalidades, valorando las necesidades reales de los documentos.
 
 La extracción deberá permitir conservar los campos originales identificados antes de su normalización.
 
@@ -329,6 +333,7 @@ La siguiente tabla distingue entre las funcionalidades implementadas y las decis
 | Tests de los modelos | Implementados |
 | Estructura de configuración de rutas y gestores | Implementada |
 | Separación de PDFs por páginas | Implementada |
+| Extracción de texto plano de PDFs de una página | Implementada |
 | Recepción y registro de PDFs | Pendiente |
 | Extracción de información | Pendiente |
 | OCR | Pendiente |
@@ -343,7 +348,7 @@ La siguiente tabla distingue entre las funcionalidades implementadas y las decis
 
 Las siguientes decisiones se tomarán cuando exista una necesidad concreta:
 
-- Biblioteca y estrategia definitiva de extracción PDF y OCR.
+- Biblioteca de OCR y estrategia de extracción de campos.
 - Contenido concreto de la configuración de cada gestor (patrones, equivalencias y parámetros).
 - Diseño de las tablas de DuckDB.
 - Organización concreta de los directorios de archivos originales.

@@ -1,4 +1,3 @@
-from datetime import datetime
 from uuid import UUID
 
 import pytest
@@ -23,8 +22,6 @@ def test_crea_archivo_con_valores_por_defecto():
     archivo = crear_archivo()
 
     assert isinstance(archivo.id, UUID)
-    assert isinstance(archivo.recibido_en, datetime)
-    assert archivo.recibido_en.tzinfo is not None
 
 
 def test_rechaza_hash_invalido():

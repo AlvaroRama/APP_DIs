@@ -4,15 +4,37 @@ from pathlib import Path
 from pypdf import PdfReader, PdfWriter
 
 
-def split_pdf(source: Path, output_dir: Path) -> None:
+class MultiPagePdfError(ValueError):
+    pass
 
+
+def _open_pdf(source: Path) -> PdfReader:
     if not source.exists():
         raise FileNotFoundError(f"El archivo de entrada no existe: {source}")
-    
+
     if not source.is_file():
         raise IsADirectoryError(f"La ruta de entrada no es un archivo: {source}")
 
-    reader = PdfReader(str(source))
+    return PdfReader(str(source))
+
+
+def extract_text(source: Path) -> str:
+    reader = _open_pdf(source)
+
+    page_count = len(reader.pages)
+    if page_count == 0:
+        raise ValueError(f"El PDF no contiene páginas: {source}")
+
+    if page_count > 1:
+        raise MultiPagePdfError(
+            f"El PDF contiene {page_count} páginas y solo se admite una: {source}"
+        )
+
+    return reader.pages[0].extract_text(extraction_mode="layout") or ""
+
+
+def split_pdf(source: Path, output_dir: Path) -> None:
+    reader = _open_pdf(source)
 
     if reader.is_encrypted:
         raise ValueError(f"El PDF está protegido con contraseña: {source}")

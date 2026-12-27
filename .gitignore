@@ -22,3 +22,6 @@ htmlcov/
 
 # macOS
 .DS_Store
+
+# Documentos PDF de prueba (pueden contener datos reales)
+data/**/*.pdf
